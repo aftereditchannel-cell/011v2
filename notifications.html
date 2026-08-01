@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0a0c"/>
+<title>۰۱۱ رپ | اعلان‌ها</title>
+<link rel="icon" href="assets/img/logo.png"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"/>
+<link rel="stylesheet" href="assets/css/style.css"/>
+</head>
+<body>
+
+<main class="view" id="view"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h1 style="font-size:1.2rem;margin:0">اعلان‌ها 🔔</h1><button class="btn btn--sm btn--ghost" id="readAll">خوانده شد ✓</button></div><div class="chips" id="chips" style="margin-bottom:12px"></div><div id="box"></div></main>
+
+<script src="assets/js/core.js"></script>
+<script>
+(function(){
+"use strict";
+var A = window.APP;
+A.buildShell("");
+
+  var tab="all";
+  var chips=document.getElementById("chips"), box=document.getElementById("box");
+
+  chips.innerHTML=[["all","همه"],["battle","⚔️ بتل"],["like","❤️ لایک"],
+    ["comment","💬 نظر"],["event","📅 رویداد"],["follow","👤 فالو"]].map(function(c){
+      return '<button class="chip'+(c[0]===tab?" is-on":"")+'" data-k="'+c[0]+'">'+c[1]+'</button>';
+    }).join("");
+
+  chips.addEventListener("click",function(e){
+    var b=e.target.closest(".chip"); if(!b) return;
+    tab=b.getAttribute("data-k");
+    A.$$(".chip",chips).forEach(function(x){x.classList.remove("is-on");});
+    b.classList.add("is-on"); render();
+  });
+
+  function render(){
+    var rows=A.DB.all("notifications").slice().sort(function(a,b){
+      return new Date(b.at||b.createdAt)-new Date(a.at||a.createdAt);
+    });
+    if(tab!=="all") rows=rows.filter(function(n){return n.type===tab;});
+    if(!rows.length){ box.innerHTML=A.UI.empty("🔕","اعلانی اینجا نیست."); return; }
+    box.innerHTML='<div class="card">'+rows.map(function(n){
+      var tagName = n.link ? "a" : "div";
+      return '<'+tagName+' class="noti'+(n.read?"":" is-new")+'"'+(n.link?' href="'+n.link+'"':'')+
+        ' data-id="'+n.id+'">' +
+        '<div class="noti__ic">'+(n.icon||"🔔")+'</div>' +
+        '<div class="noti__b"><p>'+A.esc(n.text)+'</p>' +
+        '<time>'+A.ago(n.at||n.createdAt)+'</time></div></'+tagName+'>';
+    }).join("")+'</div>';
+  }
+
+  box.addEventListener("click",function(e){
+    var it=e.target.closest("[data-id]"); if(!it) return;
+    A.DB.update("notifications", it.getAttribute("data-id"), {read:true});
+  });
+
+  document.getElementById("readAll").addEventListener("click",function(){
+    A.DB.all("notifications").forEach(function(n){
+      if(!n.read) A.DB.update("notifications",n.id,{read:true});
+    });
+    A.toast("همه خوانده شد ✅","ok");
+    var b=document.getElementById("bellBadge"); if(b) b.hidden=true;
+    render();
+  });
+
+  render();
+  
+
+  /* ── این بخش هنوز فعال نشده: محتوا بلور می‌شود و دیالوگ نمایش داده می‌شود ── */
+  A.lockPage({
+    icon: "🔔",
+    title: "بخش اعلان‌ها هنوز فعال نشده",
+    text: "سیستم اعلان‌ها به دلیل هزینهٔ سرورها هنوز فعال نشده است."
+  });
+
+})();
+</script>
+</body>
+</html>

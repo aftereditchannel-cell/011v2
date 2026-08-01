@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0a0c"/>
+<title>۰۱۱ رپ | آپلود</title>
+<link rel="icon" href="assets/img/logo.png"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"/>
+<link rel="stylesheet" href="assets/css/style.css"/>
+</head>
+<body>
+
+<main class="view" id="view"><h1 style="font-size:1.2rem;margin:0 0 4px">آپلود موزیک ⬆️</h1><p class="muted xs" style="margin:0 0 16px">ترکت را منتشر کن تا در ترندها و پیشنهادها دیده شود.</p><div id="box"></div></main>
+
+<script src="assets/js/core.js"></script>
+<script>
+(function(){
+"use strict";
+var A = window.APP;
+A.buildShell("");
+
+  /* ── این بخش هنوز فعال نشده (قبل از هر return زودهنگام) ── */
+  A.lockPage({
+    icon: "⬆️",
+    title: "آپلود موزیک هنوز فعال نشده",
+    text: "آپلود فایل به دلیل هزینهٔ سرورها و فضای ذخیره\u200cسازی هنوز فعال نشده است."
+  });
+
+  var box=document.getElementById("box");
+  if(!A.Auth.isIn){
+    box.innerHTML=A.UI.empty("🔒","برای آپلود باید وارد شوی.","ورود / ثبت‌نام","auth.html");
+    return;
+  }
+
+  box.innerHTML='<div class="card">' +
+    '<div class="field"><label>عنوان ترک</label><input class="input" id="uT"/></div>' +
+    '<div class="field"><label>تگ‌ها (با ویرگول)</label><input class="input" id="uG" placeholder="ترپ، دیس، لایو"/></div>' +
+    '<div class="field"><label>کاور</label><select class="input" id="uC">' +
+      '<option value="assets/img/cover1.jpg">کاور ۱ — طلایی</option>' +
+      '<option value="assets/img/cover2.jpg">کاور ۲ — بنفش</option>' +
+      '<option value="assets/img/cover3.jpg">کاور ۳ — استیج</option></select></div>' +
+    '<div class="field"><label>فایل صوتی از دستگاه</label>' +
+      '<input class="input" type="file" id="uF" accept="audio/*"/>' +
+      '<p class="muted xs" style="margin:6px 0 0">در نسخهٔ لوکال، فایل فقط تا زمانی که تب باز است پخش می‌شود.</p></div>' +
+    '<div class="field"><label>یا لینک مستقیم فایل</label>' +
+      '<input class="input" type="url" id="uU" dir="ltr" placeholder="https://…/track.mp3"/></div>' +
+    '<button class="btn btn--gold btn--block" id="uS">انتشار ترک 🎧</button></div>';
+
+  document.getElementById("uS").addEventListener("click",function(){
+    var t=document.getElementById("uT").value.trim();
+    var f=document.getElementById("uF").files[0];
+    var u=document.getElementById("uU").value.trim();
+    if(!t) return A.toast("عنوان ترک را بنویس.","err");
+    if(!f&&!u) return A.toast("فایل یا لینک صوتی بده.","err");
+
+    var src = u || URL.createObjectURL(f);
+    A.DB.add("tracks",{
+      title:t, artist:A.Auth.user.name, artistId:A.Auth.user.uid, uploaderId:A.Auth.user.uid,
+      cover:document.getElementById("uC").value, src:src, plays:0, likes:0,
+      tags:document.getElementById("uG").value.split(/[,،]/).map(function(s){return s.trim();}).filter(Boolean)
+    });
+    A.notify("like","🎧","ترک «"+t+"» منتشر شد.","music.html");
+    A.toast("ترک منتشر شد 🎉","ok");
+    setTimeout(function(){ location.href="profile.html"; },700);
+  });
+  
+
+})();
+</script>
+</body>
+</html>

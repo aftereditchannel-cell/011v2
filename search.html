@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0a0c"/>
+<title>۰۱۱ رپ | جستجو</title>
+<link rel="icon" href="assets/img/logo.png"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"/>
+<link rel="stylesheet" href="assets/css/style.css"/>
+</head>
+<body>
+
+<main class="view" id="view"><h1 style="font-size:1.2rem;margin:0 0 14px">جستجو 🔍</h1><input class="input" type="search" id="q" placeholder="ترک، آرتیست، بتل یا میتینگ…" autofocus/><div id="box" style="margin-top:14px"></div></main>
+
+<script src="assets/js/core.js"></script>
+<script>
+(function(){
+"use strict";
+var A = window.APP;
+A.buildShell("");
+
+  var q=document.getElementById("q"), box=document.getElementById("box");
+  var found=[];
+
+  function render(){
+    var term=q.value.trim().toLowerCase();
+    if(!term){ box.innerHTML='<p class="muted xs">چیزی بنویس تا جستجو کنم…</p>'; return; }
+
+    var t=A.DB.all("tracks").filter(function(x){
+      return x.title.toLowerCase().indexOf(term)>=0||x.artist.toLowerCase().indexOf(term)>=0; });
+    var a=A.DB.all("artists").filter(function(x){
+      return x.name.toLowerCase().indexOf(term)>=0||(x.handle||"").toLowerCase().indexOf(term)>=0; });
+    var b=A.DB.all("battles").filter(function(x){ return x.title.toLowerCase().indexOf(term)>=0; });
+    var m=A.DB.all("meetings").filter(function(x){
+      return x.title.toLowerCase().indexOf(term)>=0||(x.venue||"").toLowerCase().indexOf(term)>=0; });
+
+    if(!t.length&&!a.length&&!b.length&&!m.length){
+      box.innerHTML=A.UI.empty("🔍","نتیجه‌ای پیدا نشد."); return;
+    }
+    found=t;
+    var h="";
+    if(t.length) h+='<strong class="sm">🎵 ترک‌ها</strong><div class="card" id="tRes">' +
+      t.slice(0,6).map(function(x){return A.UI.trackRow(x,false);}).join("")+'</div>';
+    if(a.length) h+='<strong class="sm" style="display:block;margin-top:14px">🎤 آرتیست‌ها</strong>' +
+      '<div class="card">'+a.slice(0,6).map(function(x){
+        return '<a class="trow" href="artist.html?id='+x.id+'">' +
+          '<img class="trow__art" style="border-radius:50%" src="'+A.avatarOf(x.name)+'" alt=""/>' +
+          '<div class="trow__meta"><strong>'+A.esc(x.name)+'</strong><small>'+A.esc(x.handle)+'</small></div>' +
+          '<div class="trow__side">›</div></a>';
+      }).join("")+'</div>';
+    if(b.length) h+='<strong class="sm" style="display:block;margin-top:14px">⚔️ بتل‌ها</strong>' +
+      '<div class="card">'+b.slice(0,5).map(function(x){
+        return '<a class="trow" href="battles.html"><div class="trow__meta">' +
+          '<strong>'+A.esc(x.title)+'</strong><small>'+A.nFmt((x.aVotes||0)+(x.bVotes||0))+' رأی</small>' +
+          '</div><div class="trow__side">›</div></a>';
+      }).join("")+'</div>';
+    if(m.length) h+='<strong class="sm" style="display:block;margin-top:14px">📅 میتینگ‌ها</strong>' +
+      '<div class="card">'+m.slice(0,5).map(function(x){
+        return '<a class="trow" href="meeting.html?id='+x.id+'"><div class="trow__meta">' +
+          '<strong>'+A.esc(x.title)+'</strong><small>'+A.esc(x.venue)+'</small>' +
+          '</div><div class="trow__side">›</div></a>';
+      }).join("")+'</div>';
+    box.innerHTML=h;
+
+    var tr=document.getElementById("tRes");
+    if(tr) tr.addEventListener("click",function(e){
+      var row=e.target.closest(".trow"); if(!row) return;
+      var id=row.getAttribute("data-id");
+      for(var i=0;i<found.length;i++) if(found[i].id===id){ A.Player.play(found,i); A.toast("در حال پخش 🎧","ok"); return; }
+    });
+  }
+
+  q.addEventListener("input",A.debounce(render,200));
+  render();
+  
+
+  /* ── این بخش هنوز فعال نشده ── */
+  A.lockPage({
+    icon: "🔍",
+    title: "جستجو هنوز فعال نشده",
+    text: "جستجو در محتوا به دلیل هزینهٔ سرورها هنوز فعال نشده است."
+  });
+
+})();
+</script>
+</body>
+</html>

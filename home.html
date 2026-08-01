@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<!-- ═══════════════════════════════════════════════════
+     صفحهٔ خانه — ۰۱۱ رپ (نسخهٔ لوکال)
+     با دابل‌کلیک هم باز می‌شود (بدون ES Module)
+     ═══════════════════════════════════════════════════ -->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0a0c"/>
+<title>۰۱۱ رپ | خانه</title>
+<link rel="icon" href="assets/img/logo.png"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"/>
+<link rel="stylesheet" href="assets/css/style.css"/>
+</head>
+<body>
+
+<main class="view" id="view"></main>
+
+<script src="assets/js/core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.APP;
+  A.buildShell("home");
+
+  var u = A.Auth.user;
+  var v = document.getElementById("view");
+  var tracks  = A.DB.all("tracks");
+  var artists = A.rankArtists();
+  var stories = A.DB.all("stories");
+  var battles = A.DB.all("battles");
+  var meetings = A.DB.all("meetings");
+  var trend = A.trending(8);
+  var reco  = A.recommend(4);
+
+  var totalPlays = 0;
+  tracks.forEach(function (t) { totalPlays += t.plays || 0; });
+
+  /* ── هیرو ── */
+  var html =
+    '<section class="hero">' +
+      '<span class="hero__kicker">🎙️ میتینگ رپ طبرستان · کد ۰۱۱</span>' +
+      '<h1>' + (u
+        ? 'سلام <em>' + A.esc(u.name) + '</em><br/>سین امشب دست توئه.'
+        : 'صدای شمال،<br/><em>بی‌واسطه</em> پخش شو.') + '</h1>' +
+      '<p>' + (u
+        ? 'ترک بذار، بتل بگیر، رأی جمع کن و توی جدول رنک بالا بیا.'
+        : 'پلتفرم موزیک، بتل و میتینگ‌های رپ مازندران. آهنگ گوش کن، رأی بده، توی میتینگ بعدی باش.') + '</p>' +
+      '<div class="hero__cta">' +
+        '<button class="btn btn--gold" id="playTrend">▶ پخش ترند امروز</button>' +
+        '<a class="btn" href="battles.html">⚔️ بتل‌های زنده</a>' +
+      '</div>' +
+    '</section>';
+
+  /* ── آمار ── */
+  html += '<div class="stats">' +
+    '<div class="stat"><b>' + A.nFmt(totalPlays) + '</b><small>پخش</small></div>' +
+    '<div class="stat"><b>' + A.fa(artists.length) + '</b><small>آرتیست</small></div>' +
+    '<div class="stat"><b>' + A.fa(tracks.length) + '</b><small>ترک</small></div>' +
+  '</div>';
+
+  /* ── استوری ── */
+  var seen = A.store.get("seenStories", []);
+  html += A.UI.sectionHead("استوری رپی 🔥", "stories.html");
+  html += '<div class="hscroll">' +
+    '<a class="story story--add" href="stories.html">' +
+      '<div class="story__ring"><span>+</span></div><small>استوری تو</small></a>' +
+    stories.map(function (s, i) {
+      return '<a class="story" href="story-view.html?i=' + i + '">' +
+        '<div class="story__ring' + (seen.indexOf(s.id) >= 0 ? " story__ring--seen" : "") + '">' +
+        '<img src="' + s.cover + '" alt="" loading="lazy"/></div>' +
+        '<small>' + A.esc(s.name) + '</small></a>';
+    }).join("") + '</div>';
+
+  /* ── ترندینگ ── */
+  html += A.UI.sectionHead("ترندترین موزیک‌ها", "music.html");
+  html += '<div class="hscroll" id="trendRow">' +
+    trend.map(function (t, i) { return A.UI.trackCard(t, i + 1); }).join("") + '</div>';
+
+  /* ── پیشنهاد ── */
+  html += A.UI.sectionHead("مخصوص تو 🎯", "music.html");
+  html += '<div class="card" id="recoBox">' +
+    (reco.length
+      ? reco.map(function (t) { return A.UI.trackRow(t, false); }).join("") +
+        '<p class="muted xs" style="margin:10px 0 0;text-align:center">' +
+        'بر اساس چیزی که گوش دادی و آرتیست‌هایی که دنبال می‌کنی</p>'
+      : A.UI.empty("🎧", "هنوز چیزی برای پیشنهاد نیست.")) + '</div>';
+
+  /* ── بتل زنده ── */
+  var live = battles.filter(function (b) { return b.status === "live"; });
+  if (live.length) {
+    var b = live[0], tot = (b.aVotes || 0) + (b.bVotes || 0) || 1;
+    html += '<a class="card" href="battles.html" style="display:block;margin-top:18px;border-color:rgba(255,77,109,.35)">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between">' +
+        '<strong class="bcard__live"><i></i> بتل زنده</strong>' +
+        '<small class="muted xs">' + A.nFmt(tot) + ' رأی</small></div>' +
+      '<h4 style="margin:8px 0 6px">' + A.esc(b.title) + '</h4>' +
+      '<div class="bbar" style="margin:0">' +
+        '<i style="width:' + Math.round(b.aVotes / tot * 100) + '%"></i>' +
+        '<i style="width:' + Math.round(b.bVotes / tot * 100) + '%"></i></div>' +
+      '<p class="muted xs" style="margin:8px 0 0">برای رأی دادن بزن 👊</p></a>';
+  }
+
+  /* ── آرتیست‌ها ── */
+  html += A.UI.sectionHead("آرتیست‌های برتر 🏆", "rank.html", "جدول");
+  html += '<div class="hscroll">' +
+    artists.slice(0, 8).map(A.UI.artistCard).join("") + '</div>';
+
+  /* ── میتینگ‌ها ── */
+  html += A.UI.sectionHead("میتینگ‌های پیش‌رو", "meetings.html");
+  var up = meetings.filter(function (m) { return new Date(m.date) >= Date.now(); })
+                   .sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+  html += up.length
+    ? up.slice(0, 2).map(A.UI.meetingCard).join("")
+    : A.UI.empty("📅", "فعلاً میتینگی ثبت نشده.");
+
+  v.innerHTML = html;
+
+  /* ── رویدادها ── */
+  document.getElementById("playTrend").addEventListener("click", function () {
+    A.Player.play(trend, 0);
+    A.toast("در حال پخش ترند امروز 🔥", "ok");
+  });
+
+  document.getElementById("trendRow").addEventListener("click", function (e) {
+    var card = e.target.closest(".tcard");
+    if (!card) return;
+    var id = card.getAttribute("data-id");
+    for (var i = 0; i < trend.length; i++)
+      if (trend[i].id === id) { A.Player.play(trend, i); A.toast("در حال پخش 🎧", "ok"); return; }
+  });
+
+  document.getElementById("recoBox").addEventListener("click", function (e) {
+    var row = e.target.closest(".trow");
+    if (!row) return;
+    var id = row.getAttribute("data-id");
+    for (var i = 0; i < reco.length; i++)
+      if (reco[i].id === id) { A.Player.play(reco, i); A.toast("در حال پخش 🎧", "ok"); return; }
+  });
+
+  /* ── این بخش هنوز فعال نشده: محتوا بلور می‌شود و دیالوگ نمایش داده می‌شود ── */
+  A.lockPage({
+    icon: "🏠",
+    title: "صفحهٔ خانه هنوز فعال نشده",
+    text: "این بخش به دلیل هزینهٔ سرورها هنوز فعال نشده است."
+  });
+
+})();
+</script>
+</body>
+</html>

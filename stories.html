@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0a0c"/>
+<title>۰۱۱ رپ | استوری</title>
+<link rel="icon" href="assets/img/logo.png"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"/>
+<link rel="stylesheet" href="assets/css/style.css"/>
+</head>
+<body>
+
+<main class="view" id="view"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h1 style="font-size:1.2rem;margin:0">استوری رپی 🔥</h1><button class="btn btn--gold btn--sm" id="newS">+ استوری</button></div><div id="form"></div><div id="box"></div></main>
+
+<script src="assets/js/core.js"></script>
+<script>
+(function(){
+"use strict";
+var A = window.APP;
+A.buildShell("");
+
+  var box=document.getElementById("box");
+
+  function render(){
+    var st=A.DB.all("stories");
+    if(!st.length){ box.innerHTML=A.UI.empty("🔥","هنوز استوری‌ای نیست. اولین نفر باش!"); return; }
+    var seen=A.store.get("seenStories",[]);
+    var h='<div class="hscroll" style="margin-bottom:18px">' + st.map(function(s,i){
+      return '<a class="story" href="story-view.html?i='+i+'">' +
+        '<div class="story__ring'+(seen.indexOf(s.id)>=0?" story__ring--seen":"")+'">' +
+        '<img src="'+s.cover+'" alt="" loading="lazy"/></div>' +
+        '<small>'+A.esc(s.name)+'</small></a>';
+    }).join("")+'</div>';
+
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' + st.map(function(s,i){
+      return '<a href="story-view.html?i='+i+'" style="position:relative;border-radius:20px;overflow:hidden;aspect-ratio:9/14;border:1px solid var(--stroke);display:block">' +
+        '<img src="'+s.cover+'" alt="" style="width:100%;height:100%;object-fit:cover;filter:brightness(.72)"/>' +
+        '<div style="position:absolute;inset-inline:10px;bottom:10px;text-align:start">' +
+          '<strong style="display:block;font-size:.78rem;color:#fff">'+A.esc(s.name)+'</strong>' +
+          '<small style="font-size:.66rem;color:#ddd">'+A.ago(s.createdAt)+'</small></div>' +
+        '<img src="'+A.avatarOf(s.name)+'" alt="" style="position:absolute;top:8px;inset-inline-start:8px;width:30px;height:30px;border-radius:50%;border:2px solid #ffd166"/>' +
+        '</a>';
+    }).join("")+'</div>';
+    box.innerHTML=h;
+  }
+
+  document.getElementById("newS").addEventListener("click",function(){
+    if(!A.Auth.isIn) return A.needAuth("برای ثبت استوری باید وارد شوی.");
+    var f=document.getElementById("form");
+    if(f.innerHTML){ f.innerHTML=""; return; }
+    f.innerHTML='<div class="card" style="margin-bottom:14px">' +
+      '<div class="field"><label>متن استوری</label><input class="input" id="sT" placeholder="چه خبر؟"/></div>' +
+      '<div class="field"><label>پس‌زمینه</label><select class="input" id="sC">' +
+        '<option value="assets/img/cover1.jpg">پس‌زمینه ۱</option>' +
+        '<option value="assets/img/cover2.jpg">پس‌زمینه ۲</option>' +
+        '<option value="assets/img/cover3.jpg">پس‌زمینه ۳</option></select></div>' +
+      '<button class="btn btn--gold btn--block" id="sSave">انتشار استوری 🔥</button></div>';
+    f.scrollIntoView({behavior:"smooth",block:"center"});
+    document.getElementById("sSave").addEventListener("click",function(){
+      var t=document.getElementById("sT").value.trim();
+      if(!t) return A.toast("یه چیزی بنویس.","err");
+      A.DB.add("stories",{ name:A.Auth.user.name, artistId:A.Auth.user.uid,
+        cover:document.getElementById("sC").value, text:t });
+      f.innerHTML=""; A.toast("استوری منتشر شد 🔥","ok"); render();
+    });
+  });
+
+  render();
+  
+
+  /* ── این بخش هنوز فعال نشده ── */
+  A.lockPage({
+    icon: "🔥",
+    title: "استوری رپی هنوز فعال نشده",
+    text: "بخش استوری به دلیل هزینهٔ سرورها و پهنای باند هنوز فعال نشده است."
+  });
+
+})();
+</script>
+</body>
+</html>

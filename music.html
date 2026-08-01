@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!-- ═══════════════════════════════════════════════════
+     صفحهٔ آهنگ‌ها
+     همهٔ ترک‌ها خودکار از پروفایل ساندکلود خوانده می‌شوند.
+     هیچ ترکی دستی وارد نشده — آرتیست هر تغییری بدهد
+     (ترک جدید، حذف، تغییر اسم یا کاور) اینجا اعمال می‌شود.
+     ═══════════════════════════════════════════════════ -->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0a0c"/>
+<title>۰۱۱ رپ | آهنگ‌ها</title>
+<link rel="icon" href="assets/img/logo.png"/>
+<link rel="preconnect" href="https://i1.sndcdn.com"/>
+<link rel="preconnect" href="https://w.soundcloud.com"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"/>
+<link rel="stylesheet" href="assets/css/style.css"/>
+</head>
+<body>
+
+<main class="view" id="view">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <h1 style="font-size:1.2rem;margin:0">آهنگ‌ها 🎧</h1>
+    <span class="sc-badge">☁️ SoundCloud</span>
+  </div>
+  <p class="muted xs" style="margin:0 0 14px" id="sub">
+    در حال گرفتن ترک‌ها از ساندکلود…
+  </p>
+
+  <div style="display:flex;gap:8px;margin-bottom:14px">
+    <button class="btn btn--gold btn--sm" id="shuffleAll" style="flex:1" disabled>🔀 پخش تصادفی</button>
+    <button class="btn btn--sm" id="reshuffle" disabled>↻ چیدمان جدید</button>
+  </div>
+
+  <input class="input" type="search" id="q" placeholder="جستجوی ترک…" style="margin-bottom:14px"/>
+  <div class="card" id="list"></div>
+</main>
+
+<script src="assets/js/core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.APP;
+  A.buildShell("music");
+
+  var list = document.getElementById("list");
+  var q    = document.getElementById("q");
+  var sub  = document.getElementById("sub");
+  var all = [], order = [];
+
+  /* اسکلتون تا وقتی داده برسد */
+  list.innerHTML = Array(5).join("x").split("x").map(function(){
+    return '<div class="trow">' +
+      '<div class="skel" style="width:52px;height:52px;border-radius:14px"></div>' +
+      '<div style="flex:1">' +
+        '<div class="skel" style="height:12px;width:62%"></div>' +
+        '<div class="skel" style="height:10px;width:38%;margin-top:7px"></div>' +
+      '</div></div>';
+  }).join("");
+
+  /** به‌هم‌ریختن تصادفی (Fisher–Yates) */
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function visible(){
+    var term = q.value.trim().toLowerCase();
+    if (!term) return order;
+    return order.filter(function (t){
+      return t.title.toLowerCase().indexOf(term) >= 0 ||
+             (t.tags || []).join(" ").toLowerCase().indexOf(term) >= 0;
+    });
+  }
+
+  function render(){
+    var rows = visible();
+    var now  = A.SC.current;
+
+    if (!rows.length){
+      list.innerHTML = A.UI.empty("🔍", q.value ? "ترکی پیدا نشد." : "ترکی موجود نیست.");
+      return;
+    }
+
+    list.innerHTML = rows.map(function (t){
+      var on = now && now.id === t.id;
+      return '<div class="trow' + (on ? " is-playing" : "") + '" data-id="' + t.id + '">' +
+        '<img class="trow__art" src="' + t.cover + '" alt="" loading="lazy"/>' +
+        '<div class="trow__meta">' +
+          '<strong>' + A.esc(t.title) + '</strong>' +
+          '<small>' + A.nFmt(t.plays) + ' پخش' +
+            (t.duration ? ' · ' + A.tFmt(t.duration / 1000) : '') + '</small>' +
+        '</div>' +
+        '<div class="trow__side">' +
+          (on ? '<span class="eq"><i></i><i></i><i></i></span>'
+              : '<span>❤ ' + A.nFmt(t.likes || 0) + '</span>') +
+        '</div></div>';
+    }).join("");
+  }
+
+  /* ── بارگذاری خودکار از ساندکلود ── */
+  A.SC.load(function (tracks, artist){
+    all = tracks || [];
+
+    if (!all.length){
+      sub.textContent = "گرفتن ترک‌ها ممکن نشد — اینترنت را بررسی کن.";
+      list.innerHTML = A.UI.empty("☁️", "ارتباط با ساندکلود برقرار نشد.",
+        "تلاش دوباره", "music.html");
+      return;
+    }
+
+    document.getElementById("shuffleAll").disabled = false;
+    document.getElementById("reshuffle").disabled  = false;
+    sub.innerHTML = A.fa(all.length) + " ترک از <b>" +
+      A.esc(artist ? artist.name : "ساندکلود") +
+      "</b> — پخش روی اکانت آرتیست ثبت می‌شود.";
+
+    order = shuffle(all);
+    render();
+  });
+
+  /* کلیک روی ترک → پخش */
+  list.addEventListener("click", function (e){
+    var row = e.target.closest(".trow");
+    if (!row) return;
+    var id = row.getAttribute("data-id");
+    var rows = visible();
+    for (var i = 0; i < rows.length; i++)
+      if (rows[i].id === id){ A.SC.play(rows[i]); return; }
+  });
+
+  document.getElementById("shuffleAll").addEventListener("click", function (){
+    var rows = visible();
+    if (!rows.length) return;
+    A.SC.play(rows[Math.floor(Math.random() * rows.length)]);
+    A.toast("پخش تصادفی 🔀", "ok");
+  });
+
+  document.getElementById("reshuffle").addEventListener("click", function (){
+    order = shuffle(all);
+    render();
+    A.toast("ترتیب عوض شد ↻");
+  });
+
+  q.addEventListener("input", A.debounce(render, 200));
+
+  window.onScPlay = function (){ render(); };
+
+  /* پایان ترک → ترک تصادفی بعدی */
+  window.onScFinish = function (){
+    var rows = visible();
+    if (!rows.length) return;
+    var cur = A.SC.current, next, guard = 0;
+    do { next = rows[Math.floor(Math.random() * rows.length)]; }
+    while (cur && rows.length > 1 && next.id === cur.id && guard++ < 10);
+    A.SC.play(next);
+  };
+})();
+</script>
+</body>
+</html>
